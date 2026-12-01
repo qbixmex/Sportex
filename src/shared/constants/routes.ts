@@ -84,6 +84,7 @@ export const ROUTES = {
   PUBLIC_TEAMS: '/equipos',
   PUBLIC_TEAMS_SHOW: (permalink: string) => `/equipos/${permalink}`,
   PUBLIC_RESULTS: '/resultados',
+  PUBLIC_RESULTS_EXPORT: '/resultados/exportar',
   PUBLIC_CONCENTRATED: '/concentrado',
   PUBLIC_STANDINGS: '/estadisticas',
   PUBLIC_IMAGES: '/imagenes',
