@@ -32,6 +32,7 @@ export const ROUTES = {
   ADMIN_MATCHES_CREATE: '/admin/encuentros/crear',
   ADMIN_MATCHES_SHOW: (id: string) => `/admin/encuentros/detalles/${id}`,
   ADMIN_MATCHES_EDIT: (id: string) => `/admin/encuentros/editar/${id}`,
+  ADMIN_MATCHES_EXPORT: '/admin/encuentros/exportar',
   ADMIN_PLAYOFFS: '/admin/liguilla',
   ADMIN_PLAYOFFS_CREATE: '/admin/liguilla/crear',
   ADMIN_PLAYOFFS_SHOW: (id: string) => `/admin/liguilla/${id}`,
