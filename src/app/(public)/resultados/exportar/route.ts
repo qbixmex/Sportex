@@ -1,11 +1,9 @@
-import { formatInTimeZone } from 'date-fns-tz';
 import { z } from 'zod';
-import { slugify } from '@/lib/utils';
+import { buildCsv } from '@/shared/export/matches/build-csv';
+import { buildExportFileName } from '@/shared/export/matches/build-file-name';
+import { renderResultsPdf } from '@/shared/export/matches/pdf/render-results-pdf';
 import { getPublicMatches } from '../(queries)/get-public-matches';
-import { buildCsv } from '../(helpers)/build-csv';
-import { renderResultsPdf } from '../(pdf)/render-results-pdf';
-
-const TIME_ZONE = 'America/Mexico_City';
+import { toExportableMatch } from '../(helpers)/to-exportable-match';
 
 const exportParamsSchema = z.object({
   formato: z.enum(['pdf', 'csv']),
@@ -14,35 +12,6 @@ const exportParamsSchema = z.object({
   roles: z.enum(['complete', 'team']).catch('complete'),
   team: z.string().min(1).optional(),
 });
-
-const buildFileName = ({
-  tournament,
-  category,
-  roles,
-  team,
-  formato,
-}: {
-  tournament: string;
-  category: string;
-  roles: 'complete' | 'team';
-  team?: string;
-  formato: 'pdf' | 'csv';
-}): string => {
-  const dateStamp = formatInTimeZone(new Date(), TIME_ZONE, 'yyyyMMdd');
-
-  const baseName = [
-    'rol-de-juegos',
-    tournament,
-    category,
-    roles === 'team' ? team : undefined,
-    dateStamp,
-  ]
-    .filter((part): part is string => Boolean(part))
-    .map((part) => slugify(part) || 'resultados')
-    .join('-');
-
-  return `${baseName}.${formato}`;
-};
 
 export const GET = async (request: Request) => {
   const { searchParams } = new URL(request.url);
@@ -107,11 +76,15 @@ export const GET = async (request: Request) => {
       ? teamMatch.local.name
       : teamMatch.visitor.name;
 
-  const fileName = buildFileName({
+  const roleLabel = roles === 'team' && teamName
+    ? `Rol por equipo: ${teamName}`
+    : 'Rol completo';
+
+  const fileName = buildExportFileName({
+    prefix: 'rol-de-juegos',
     tournament,
     category,
-    roles,
-    team,
+    extra: roles === 'team' ? team : undefined,
     formato,
   });
 
@@ -120,8 +93,10 @@ export const GET = async (request: Request) => {
     'Cache-Control': 'private, max-age=0, must-revalidate',
   };
 
+  const exportMatches = matches.map(toExportableMatch);
+
   if (formato === 'csv') {
-    return new Response(new TextEncoder().encode(buildCsv(matches)), {
+    return new Response(buildCsv(exportMatches), {
       headers: {
         ...headers,
         'Content-Type': 'text/csv; charset=utf-8',
@@ -131,11 +106,10 @@ export const GET = async (request: Request) => {
 
   try {
     const pdf = await renderResultsPdf({
-      matches,
+      matches: exportMatches,
       tournamentName,
       categoryName,
-      roles,
-      teamName,
+      subtitle: `${tournamentName} · ${categoryName} · ${roleLabel}`,
       generatedAt: new Date(),
     });
 

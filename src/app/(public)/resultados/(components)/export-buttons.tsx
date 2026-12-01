@@ -1,7 +1,6 @@
 import type { FC } from 'react';
-import { FileDown, FileSpreadsheet } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
 import { ROUTES } from '@/shared/constants/routes';
+import { DownloadButtons } from '@/shared/components/download-buttons';
 
 type Props = Readonly<{
   tournament: string;
@@ -32,31 +31,11 @@ const buildHref = ({
 };
 
 export const ExportButtons: FC<Props> = (props) => (
-  <nav
-    className="flex flex-wrap items-center gap-2"
-    role="navigation"
-    aria-label="Descargar rol de juegos"
-  >
-    <a
-      href={buildHref({ ...props, formato: 'pdf' })}
-      download
-      className={buttonVariants({ variant: 'outline-primary' })}
-      aria-label="Descargar el rol de juegos en PDF"
-    >
-      <FileDown />
-      Descargar PDF
-    </a>
-
-    <a
-      href={buildHref({ ...props, formato: 'csv' })}
-      download
-      className={buttonVariants({ variant: 'outline-primary' })}
-      aria-label="Descargar el rol de juegos en CSV"
-    >
-      <FileSpreadsheet />
-      Descargar CSV
-    </a>
-  </nav>
+  <DownloadButtons
+    ariaLabel="Descargar rol de juegos"
+    pdfHref={buildHref({ ...props, formato: 'pdf' })}
+    csvHref={buildHref({ ...props, formato: 'csv' })}
+  />
 );
 
 export default ExportButtons;

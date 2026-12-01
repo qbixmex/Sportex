@@ -1,9 +1,9 @@
 import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import { formatInTimeZone } from 'date-fns-tz';
 import { es } from 'date-fns/locale';
-import type { MATCH_TYPE } from '../(queries)/get-public-matches';
-import { formatMatchForExport } from '../(helpers)/format-match-for-export';
-import { sortMatchesForExport } from '../(helpers)/sort-matches-for-export';
+import type { ExportableMatch } from '../exportable-match';
+import { formatMatchForExport } from '../format-match-for-export';
+import { sortMatchesForExport, type ExportSortOptions } from '../sort-matches-for-export';
 
 const TIME_ZONE = 'America/Mexico_City';
 const ROWS_PER_PAGE = 24;
@@ -37,6 +37,11 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 8.5,
+    color: '#334155',
+    marginBottom: 2,
+  },
+  filterSummary: {
+    fontSize: 7.5,
     color: '#334155',
     marginBottom: 2,
   },
@@ -87,13 +92,20 @@ const styles = StyleSheet.create({
 });
 
 export type ResultsDocumentProps = {
-  matches: MATCH_TYPE[];
+  matches: ExportableMatch[];
   tournamentName: string;
   categoryName: string;
-  roles: 'complete' | 'team';
-  teamName?: string;
+  /** Document heading. Defaults to the public report title. */
+  title?: string;
+  /** Line printed under the heading with the tournament, category and scope. */
+  subtitle?: string;
+  /** Extra line describing the filters applied to the export. */
+  filterSummary?: string;
+  sortOptions?: ExportSortOptions;
   generatedAt: Date;
 };
+
+const DEFAULT_TITLE = 'Rol de Juegos y Resultados';
 
 const truncate = (value: string, max: number): string =>
   value.length > max ? `${value.slice(0, max - 3)}...` : value;
@@ -109,7 +121,7 @@ function chunk<T>(items: T[], size: number): T[][] {
   return pages;
 }
 
-const buildCells = (match: MATCH_TYPE): string[] => {
+const buildCells = (match: ExportableMatch): string[] => {
   const row = formatMatchForExport(match);
   const score = row.localScore || row.visitorScore
     ? `${row.localScore || '-'} - ${row.visitorScore || '-'}`
@@ -136,15 +148,14 @@ export const ResultsDocument = ({
   matches,
   tournamentName,
   categoryName,
-  roles,
-  teamName,
+  title = DEFAULT_TITLE,
+  subtitle,
+  filterSummary,
+  sortOptions,
   generatedAt,
 }: ResultsDocumentProps) => {
-  const sorted = sortMatchesForExport(matches);
+  const sorted = sortMatchesForExport(matches, sortOptions);
   const pages = chunk(sorted, ROWS_PER_PAGE);
-  const roleLabel = roles === 'team' && teamName
-    ? `Rol por equipo: ${teamName}`
-    : 'Rol completo';
   const generatedLabel = formatInTimeZone(
     generatedAt,
     TIME_ZONE,
@@ -154,7 +165,7 @@ export const ResultsDocument = ({
 
   return (
     <Document
-      title={`Rol de juegos - ${tournamentName} - ${categoryName}`}
+      title={`${title} - ${tournamentName} - ${categoryName}`}
       author="Sportex"
       subject="Rol de Juegos y Resultados"
     >
@@ -166,10 +177,13 @@ export const ResultsDocument = ({
           style={styles.page}
         >
           <View>
-            <Text style={styles.title}>Rol de Juegos y Resultados</Text>
-            <Text style={styles.subtitle}>
-              {`${tournamentName} · ${categoryName} · ${roleLabel}`}
-            </Text>
+            <Text style={styles.title}>{title}</Text>
+            {subtitle && (
+              <Text style={styles.subtitle}>{subtitle}</Text>
+            )}
+            {filterSummary && (
+              <Text style={styles.filterSummary}>{filterSummary}</Text>
+            )}
             <Text style={styles.generatedAt}>
               {`Generado el ${generatedLabel}`}
             </Text>

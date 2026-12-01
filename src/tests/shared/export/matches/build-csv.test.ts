@@ -1,7 +1,7 @@
-import type { MATCH_TYPE } from '@/app/(public)/resultados/(queries)/get-public-matches';
-import { buildCsv, CSV_COLUMNS } from '@/app/(public)/resultados/(helpers)/build-csv';
+import type { ExportableMatch } from '@/shared/export/matches/exportable-match';
+import { buildCsv, CSV_COLUMNS } from '@/shared/export/matches/build-csv';
 
-const makeMatch = (overrides: Partial<MATCH_TYPE> = {}): MATCH_TYPE => ({
+const makeMatch = (overrides: Partial<ExportableMatch> = {}): ExportableMatch => ({
   id: 'match-1',
   localScore: 2,
   visitorScore: 1,
@@ -9,12 +9,11 @@ const makeMatch = (overrides: Partial<MATCH_TYPE> = {}): MATCH_TYPE => ({
   mode: 'league',
   week: 1,
   status: 'completed',
-  field: { id: 'field-1', name: 'Cancha 1' },
-  tournament: { name: 'Copa', permalink: 'copa' },
-  category: { name: 'Varonil', permalink: 'varonil' },
-  local: { name: 'Local FC', permalink: 'local-fc' },
-  visitor: { name: 'Visitante FC', permalink: 'visitante-fc' },
-  penaltyShootout: null,
+  fieldName: 'Cancha 1',
+  localName: 'Local FC',
+  visitorName: 'Visitante FC',
+  localPenalties: null,
+  visitorPenalties: null,
   ...overrides,
 });
 
@@ -43,7 +42,8 @@ describe('buildCsv', () => {
         makeMatch({
           localScore: 1,
           visitorScore: 1,
-          penaltyShootout: { localGoals: 4, visitorGoals: 3 },
+          localPenalties: 4,
+          visitorPenalties: 3,
         }),
       ]),
     );
@@ -57,7 +57,7 @@ describe('buildCsv', () => {
         makeMatch({
           week: null,
           matchDate: null,
-          field: null,
+          fieldName: null,
           localScore: null,
           visitorScore: null,
         }),
@@ -69,18 +69,22 @@ describe('buildCsv', () => {
     );
   });
 
+  test('Should translate the "inReview" status', () => {
+    const rows = toRows(buildCsv([makeMatch({ status: 'inReview' })]));
+
+    expect(rows[1].endsWith(';En Revisión')).toBe(true);
+  });
+
   test('Should escape quotation marks and semicolons in names', () => {
     const rows = toRows(
-      buildCsv([makeMatch({ local: { name: 'Real "Águila"; FC', permalink: 'real' } })]),
+      buildCsv([makeMatch({ localName: 'Real "Águila"; FC' })]),
     );
 
     expect(rows[1]).toContain('"Real ""Águila""; FC"');
   });
 
   test('Should neutralize Excel formula injection', () => {
-    const rows = toRows(
-      buildCsv([makeMatch({ local: { name: '=SUM(A1:A2)', permalink: 'sum' } })]),
-    );
+    const rows = toRows(buildCsv([makeMatch({ localName: '=SUM(A1:A2)' })]));
 
     expect(rows[1]).toContain(";'=SUM(A1:A2);");
   });
@@ -98,6 +102,23 @@ describe('buildCsv', () => {
       'Sin jornada',
       '1',
       '3',
+    ]);
+  });
+
+  test('Should keep the incoming order when sorting is disabled', () => {
+    const rows = toRows(
+      buildCsv(
+        [
+          makeMatch({ id: 'week-3', week: 3 }),
+          makeMatch({ id: 'week-1', week: 1 }),
+        ],
+        { sort: false },
+      ),
+    );
+
+    expect(rows.slice(1).filter(Boolean).map((row) => row.split(';')[0])).toEqual([
+      '3',
+      '1',
     ]);
   });
 

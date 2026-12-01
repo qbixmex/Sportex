@@ -1,6 +1,6 @@
-import type { MATCH_TYPE } from '../(queries)/get-public-matches';
+import type { ExportableMatch } from './exportable-match';
 import { formatMatchForExport } from './format-match-for-export';
-import { sortMatchesForExport } from './sort-matches-for-export';
+import { sortMatchesForExport, type ExportSortOptions } from './sort-matches-for-export';
 
 const SEPARATOR = ';';
 const LINE_BREAK = '\r\n';
@@ -38,10 +38,13 @@ const escapeCell = (value: string): string => {
  * Create the game schedule CSV file, ready for Excel, in Spanish: separator
  * `;` and BOM UTF-8 so that it preserves accents and the letter 'ñ'.
  */
-export const buildCsv = (matches: MATCH_TYPE[]): string => {
+export const buildCsv = (
+  matches: ExportableMatch[],
+  options?: ExportSortOptions,
+): string => {
   const header = CSV_COLUMNS.map(escapeCell).join(SEPARATOR);
 
-  const rows = sortMatchesForExport(matches).map((match) => {
+  const rows = sortMatchesForExport(matches, options).map((match) => {
     const row = formatMatchForExport(match);
 
     return [

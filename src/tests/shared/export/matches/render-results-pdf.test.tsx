@@ -1,7 +1,7 @@
-import type { MATCH_TYPE } from '@/app/(public)/resultados/(queries)/get-public-matches';
-import { renderResultsPdf } from '@/app/(public)/resultados/(pdf)/render-results-pdf';
+import type { ExportableMatch } from '@/shared/export/matches/exportable-match';
+import { renderResultsPdf } from '@/shared/export/matches/pdf/render-results-pdf';
 
-const makeMatch = (overrides: Partial<MATCH_TYPE> = {}): MATCH_TYPE => ({
+const makeMatch = (overrides: Partial<ExportableMatch> = {}): ExportableMatch => ({
   id: 'match-1',
   localScore: 2,
   visitorScore: 1,
@@ -9,19 +9,18 @@ const makeMatch = (overrides: Partial<MATCH_TYPE> = {}): MATCH_TYPE => ({
   mode: 'league',
   week: 1,
   status: 'completed',
-  field: { id: 'field-1', name: 'Unidad Deportiva Auditorio' },
-  tournament: { name: 'Copa jóvenes promesas', permalink: 'copa-jovenes-promesas' },
-  category: { name: 'Secundaria varonil', permalink: 'secundaria-varonil' },
-  local: { name: 'Deportivo Atlético Juventud de la Montaña', permalink: 'local' },
-  visitor: { name: 'Visitante FC', permalink: 'visitante' },
-  penaltyShootout: null,
+  fieldName: 'Unidad Deportiva Auditorio',
+  localName: 'Deportivo Atlético Juventud de la Montaña',
+  visitorName: 'Visitante FC',
+  localPenalties: null,
+  visitorPenalties: null,
   ...overrides,
 });
 
 const baseProps = {
   tournamentName: 'Copa jóvenes promesas',
   categoryName: 'Secundaria varonil',
-  roles: 'complete' as const,
+  subtitle: 'Copa jóvenes promesas · Secundaria varonil · Rol completo',
   generatedAt: new Date('2025-06-10T15:30:00.000Z'),
 };
 
@@ -47,6 +46,18 @@ describe('renderResultsPdf', () => {
       makeMatch({ id: `match-${index}`, week: Math.floor(index / 10) + 1 }));
 
     const buffer = await renderResultsPdf({ ...baseProps, matches });
+
+    expect(buffer.subarray(0, 4).toString()).toBe('%PDF');
+  });
+
+  test('Should render the admin report with a custom title and filters', async () => {
+    const buffer = await renderResultsPdf({
+      ...baseProps,
+      title: 'Reporte de Encuentros',
+      filterSummary: 'Filtros: Estado: Finalizado',
+      sortOptions: { sort: false },
+      matches: [makeMatch({ status: 'inReview' })],
+    });
 
     expect(buffer.subarray(0, 4).toString()).toBe('%PDF');
   });

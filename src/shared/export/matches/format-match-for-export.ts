@@ -1,8 +1,7 @@
 import { formatInTimeZone } from 'date-fns-tz';
 import { getMatchMode } from '@/lib/utils';
-import type { MATCH_STATUS_TYPE } from '@/shared/enums';
-import type { MATCH_TYPE } from '../(queries)/get-public-matches';
-import { getMatchStatus } from './status';
+import type { ExportableMatch } from './exportable-match';
+import { getExportStatusLabel } from './match-status-label';
 
 const TIME_ZONE = 'America/Mexico_City';
 
@@ -30,26 +29,24 @@ const formatTime = (date: Date | null): string =>
 const formatScore = (score: number | null): string =>
   score === null ? '' : String(score);
 
-const formatPenalties = (
-  penaltyShootout: MATCH_TYPE['penaltyShootout'],
-  side: 'localGoals' | 'visitorGoals',
-): string => (penaltyShootout ? String(penaltyShootout[side]) : '');
+const formatPenalties = (penalties: number | null): string =>
+  penalties === null ? '' : String(penalties);
 
 /**
  * Standardizes a match into plain text, using the same date and time format as the public webpage.
  * This is shared by both CSV and PDF exports.
  */
-export const formatMatchForExport = (match: MATCH_TYPE): ExportMatchRow => ({
+export const formatMatchForExport = (match: ExportableMatch): ExportMatchRow => ({
   week: match.week === null ? 'Sin jornada' : String(match.week),
   date: formatDate(match.matchDate),
   time: formatTime(match.matchDate),
-  field: match.field?.name ?? 'No definida',
-  local: match.local.name,
+  field: match.fieldName ?? 'No definida',
+  local: match.localName,
   localScore: formatScore(match.localScore),
-  localPenalties: formatPenalties(match.penaltyShootout, 'localGoals'),
+  localPenalties: formatPenalties(match.localPenalties),
   visitorScore: formatScore(match.visitorScore),
-  visitorPenalties: formatPenalties(match.penaltyShootout, 'visitorGoals'),
-  visitor: match.visitor.name,
+  visitorPenalties: formatPenalties(match.visitorPenalties),
+  visitor: match.visitorName,
   mode: getMatchMode(match.mode) ?? '',
-  status: getMatchStatus(match.status as MATCH_STATUS_TYPE).label,
+  status: getExportStatusLabel(match.status),
 });
