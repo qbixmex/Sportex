@@ -9,7 +9,7 @@ import { Info } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import type { MATCH_STATUS_TYPE } from '@/shared/enums';
 import { getMatchStatus } from '@/app/(public)/resultados/(helpers)/status';
-import type { MATCH_TYPE } from '@/app/(public)/resultados/(actions)/fetch-public-results.action';
+import type { MATCH_TYPE } from '@/app/(public)/resultados/(queries)/get-public-matches';
 import { ROUTES } from '@/shared/constants/routes';
 import { cn, getMatchMode } from '@/lib/utils';
 

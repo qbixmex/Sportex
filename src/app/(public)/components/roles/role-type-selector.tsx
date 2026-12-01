@@ -10,7 +10,7 @@ export const RoleTypeSelector = () => {
 
   return (
     <nav
-      className="flex gap-2 mb-6"
+      className="flex gap-2"
       role="navigation"
       aria-label="Selector de rol de juego"
     >
