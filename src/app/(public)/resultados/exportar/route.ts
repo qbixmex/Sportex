@@ -9,8 +9,6 @@ const exportParamsSchema = z.object({
   formato: z.enum(['pdf', 'csv']),
   tournament: z.string().min(1),
   category: z.string().min(1),
-  roles: z.enum(['complete', 'team']).catch('complete'),
-  team: z.string().min(1).optional(),
 });
 
 export const GET = async (request: Request) => {
@@ -20,8 +18,6 @@ export const GET = async (request: Request) => {
     formato: searchParams.get('formato') ?? undefined,
     tournament: searchParams.get('tournament') ?? '',
     category: searchParams.get('category') ?? '',
-    roles: searchParams.get('roles') ?? undefined,
-    team: searchParams.get('team') ?? undefined,
   });
 
   if (!parsed.success) {
@@ -33,14 +29,7 @@ export const GET = async (request: Request) => {
     );
   }
 
-  const { formato, tournament, category, roles, team } = parsed.data;
-
-  if (roles === 'team' && !team) {
-    return Response.json(
-      { error: 'El rol por equipo requiere el parámetro "team".' },
-      { status: 400 },
-    );
-  }
+  const { formato, tournament, category } = parsed.data;
 
   let matches;
 
@@ -48,8 +37,6 @@ export const GET = async (request: Request) => {
     matches = await getPublicMatches({
       tournamentPermalink: tournament,
       categoryPermalink: category,
-      roles,
-      teamPermalink: team,
     });
   } catch (error) {
     console.error('[resultados/exportar] No fue posible obtener los encuentros', error);
@@ -63,28 +50,9 @@ export const GET = async (request: Request) => {
   const tournamentName = matches[0]?.tournament.name ?? tournament;
   const categoryName = matches[0]?.category?.name ?? category;
 
-  const teamMatch = team
-    ? matches.find(
-      (match) =>
-        match.local.permalink === team || match.visitor.permalink === team,
-    )
-    : undefined;
-
-  const teamName = !teamMatch
-    ? undefined
-    : teamMatch.local.permalink === team
-      ? teamMatch.local.name
-      : teamMatch.visitor.name;
-
-  const roleLabel = roles === 'team' && teamName
-    ? `Rol por equipo: ${teamName}`
-    : 'Rol completo';
-
   const fileName = buildExportFileName({
-    prefix: 'rol-de-juegos',
-    tournament,
-    category,
-    extra: roles === 'team' ? team : undefined,
+    tournament: tournamentName,
+    category: categoryName,
     formato,
   });
 
@@ -109,7 +77,7 @@ export const GET = async (request: Request) => {
       matches: exportMatches,
       tournamentName,
       categoryName,
-      subtitle: `${tournamentName} · ${categoryName} · ${roleLabel}`,
+      subtitle: `${tournamentName} · ${categoryName}`,
       generatedAt: new Date(),
     });
 

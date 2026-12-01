@@ -52,12 +52,12 @@ describe('GET /admin/encuentros/exportar', () => {
     mockRenderResultsPdf.mockResolvedValue(Buffer.from('%PDF-1.4'));
   });
 
-  test('Should return the filtered matches as a CSV attachment', async () => {
+  test('Should return every match as a CSV attachment', async () => {
     const response = await GET(buildRequest(baseParams));
 
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toBe('text/csv; charset=utf-8');
-    expect(response.headers.get('Content-Disposition')).toContain('encuentros-copa-febrero-2017');
+    expect(response.headers.get('Content-Disposition')).toContain('copa-febrero_2017_');
     expect(response.headers.get('Content-Disposition')).toContain('.csv');
 
     const bytes = new Uint8Array(await response.arrayBuffer());
@@ -68,7 +68,7 @@ describe('GET /admin/encuentros/exportar', () => {
     expect(body).toContain('Chivas');
   });
 
-  test('Should return the filtered matches as a PDF attachment', async () => {
+  test('Should return every match as a PDF attachment', async () => {
     const response = await GET(buildRequest({ ...baseParams, formato: 'pdf' }));
 
     expect(response.status).toBe(200);
@@ -82,9 +82,12 @@ describe('GET /admin/encuentros/exportar', () => {
         sortOptions: { sort: false },
       }),
     );
+
+    const pdfProps = mockRenderResultsPdf.mock.calls[0][0];
+    expect(pdfProps).not.toHaveProperty('filterSummary');
   });
 
-  test('Should forward every filter to the query', async () => {
+  test('Should ignore the filters and export every match', async () => {
     await GET(buildRequest({
       ...baseParams,
       query: 'chivas',
@@ -97,11 +100,8 @@ describe('GET /admin/encuentros/exportar', () => {
     expect(mockGetAdminMatchesForExport).toHaveBeenCalledWith({
       tournamentPermalink: 'copa-febrero',
       categoryPermalink: '2017',
-      searchTerm: 'chivas',
-      status: MATCH_STATUS.COMPLETED,
-      mode: MATCH_MODE.LEAGUE,
-      sortWeek: '3',
-      sortMatchDate: 'desc',
+      sortWeek: 'asc',
+      sortMatchDate: 'asc',
     });
   });
 

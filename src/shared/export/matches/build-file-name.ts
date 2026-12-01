@@ -1,40 +1,45 @@
 import { formatInTimeZone } from 'date-fns-tz';
+import { es } from 'date-fns/locale';
 import { slugify } from '@/lib/utils';
 
 const TIME_ZONE = 'America/Mexico_City';
 
 type Params = Readonly<{
-  prefix: string;
   tournament: string;
   category: string;
-  extra?: string;
   formato: 'pdf' | 'csv';
   generatedAt?: Date;
 }>;
 
+const buildTimeStamp = (generatedAt: Date): string => {
+  const hours = Number(formatInTimeZone(generatedAt, TIME_ZONE, 'H'));
+  const time = formatInTimeZone(generatedAt, TIME_ZONE, 'h:mm');
+  const meridiem = hours < 12 ? 'a.m' : 'p.m';
+
+  return `${time}_${meridiem}`;
+};
+
 /**
- * Builds a slugged file name with the export date, ready for `Content-Disposition`.
+ * Builds a slugged file name with the tournament, category and export date,
+ * ready for `Content-Disposition`.
  */
 export const buildExportFileName = ({
-  prefix,
   tournament,
   category,
-  extra,
   formato,
   generatedAt = new Date(),
 }: Params): string => {
-  const dateStamp = formatInTimeZone(generatedAt, TIME_ZONE, 'yyyyMMdd');
+  const dateStamp = formatInTimeZone(
+    generatedAt,
+    TIME_ZONE,
+    'd-MMMM-yyyy',
+    { locale: es },
+  );
+  const timeStamp = buildTimeStamp(generatedAt);
 
-  const baseName = [
-    prefix,
-    tournament,
-    category,
-    extra,
-    dateStamp,
-  ]
-    .filter((part): part is string => Boolean(part))
+  const baseName = [tournament, category]
     .map((part) => slugify(part) || 'resultados')
-    .join('-');
+    .join('_');
 
-  return `${baseName}.${formato}`;
+  return `${baseName}_${dateStamp}_${timeStamp}.${formato}`;
 };
