@@ -1,4 +1,4 @@
-import type { MATCH_TYPE } from '../../(actions)/fetch-public-results.action';
+import type { MATCH_TYPE } from '../../(queries)/get-public-matches';
 
 export const getMatchesSortedByWeeks = (matches: Record<number, MATCH_TYPE[]>) => {
   const sortedWeeks = Object.keys(matches)
