@@ -1,4 +1,4 @@
-import type { MATCH_TYPE } from '../../(actions)/fetch-public-results.action';
+import type { MATCH_TYPE } from '../../(queries)/get-public-matches';
 
 export const getUniqueMatches = (matches: MATCH_TYPE[]) => {
   const matchesByWeek = matches.reduce((grouped, match) => {
