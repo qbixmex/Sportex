@@ -45,6 +45,19 @@ vi.mock('@/shared/components/pagination', () => ({
   Pagination: () => <span data-testid="pagination" />,
 }));
 
+const mockMatchMedia = (matches: boolean) => {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+};
+
 describe('Tests on <MatchesTable /> component', () => {
   const defaultProps = {
     matches: matchesMock,
@@ -58,6 +71,10 @@ describe('Tests on <MatchesTable /> component', () => {
   const renderComponent = (props = defaultProps) => {
     render(<MatchesTable {...props} />);
   };
+
+  beforeEach(() => {
+    mockMatchMedia(false);
+  });
 
   test('Should render the table', () => {
     renderComponent();
@@ -110,6 +127,20 @@ describe('Tests on <MatchesTable /> component', () => {
         'href',
         ROUTES.ADMIN_MATCHES_SHOW(match.id),
       );
+    });
+  });
+
+  test('Should not link the teams cell from tablet width up', () => {
+    mockMatchMedia(true);
+
+    renderComponent();
+
+    matchesMock.forEach((match) => {
+      expect(
+        screen.queryByRole('link', {
+          name: `Ver detalles del encuentro entre ${match.localTeam.name} y ${match.visitorTeam.name}`,
+        }),
+      ).not.toBeInTheDocument();
     });
   });
 
