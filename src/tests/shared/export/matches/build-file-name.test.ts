@@ -1,28 +1,27 @@
 import { buildExportFileName } from '@/shared/export/matches/build-file-name';
 
 describe('buildExportFileName', () => {
-  test('Should slug the parts and append the date stamp', () => {
+  test('Should build the file name with tournament, category, date and 12-hour time', () => {
     const fileName = buildExportFileName({
-      prefix: 'rol-de-juegos',
-      tournament: 'Torneo Febrero Junio 2026',
-      category: '2017',
+      tournament: 'Torneo de verano',
+      category: 'secundaria-varonil',
       formato: 'pdf',
-      generatedAt: new Date('2026-02-01T12:00:00.000Z'),
+      generatedAt: new Date('2026-12-01T20:56:00.000Z'),
     });
 
-    expect(fileName).toBe('rol-de-juegos-torneo-febrero-junio-2026-2017-20260201.pdf');
+    expect(fileName).toBe(
+      'torneo-de-verano_secundaria-varonil_1-diciembre-2026_2:56_p.m.pdf',
+    );
   });
 
-  test('Should include the extra part and the requested extension', () => {
+  test('Should use the a.m suffix before noon and the requested extension', () => {
     const fileName = buildExportFileName({
-      prefix: 'encuentros',
       tournament: 'Copa',
       category: 'Varonil',
-      extra: 'Lobos Jalisco',
       formato: 'csv',
-      generatedAt: new Date('2026-02-01T12:00:00.000Z'),
+      generatedAt: new Date('2026-02-01T16:05:00.000Z'),
     });
 
-    expect(fileName).toBe('encuentros-copa-varonil-lobos-jalisco-20260201.csv');
+    expect(fileName).toBe('copa_varonil_1-febrero-2026_10:05_a.m.csv');
   });
 });

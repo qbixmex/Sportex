@@ -111,7 +111,7 @@ describe('Tests on <MatchesContent />', () => {
     expect(matchesWrapper).toBeInTheDocument();
   });
 
-  test('Should render the export links with the current filters', async () => {
+  test('Should render the export links without the current filters', async () => {
     shouldSuspend.value = false;
 
     const ServerComponent = await MatchesView({
@@ -125,10 +125,12 @@ describe('Tests on <MatchesContent />', () => {
     render(ServerComponent);
 
     const pdfLink = screen.getByRole('link', { name: /descargar en pdf/i });
+    const href = pdfLink.getAttribute('href') ?? '';
 
-    expect(pdfLink.getAttribute('href')).toContain('status=' + MATCH_STATUS.COMPLETED);
-    expect(pdfLink.getAttribute('href')).toContain('mode=' + MATCH_MODE.LEAGUE);
-    expect(pdfLink.getAttribute('href')).toContain('tournament=tournament-test');
+    expect(href).toContain('tournament=tournament-test');
+    expect(href).toContain('category=category-test');
+    expect(href).not.toContain('status=');
+    expect(href).not.toContain('mode=');
   });
 
   test('Should forward the mode filter to <MatchesWrapper />', async () => {

@@ -69,11 +69,6 @@ export const MatchesView: FC<Props> = async ({ searchParams }) => {
         <ExportButtons
           tournament={tournamentPermalink}
           category={categoryPermalink}
-          query={query}
-          status={status}
-          mode={mode}
-          sortWeek={sortWeek}
-          sortMatchDate={sortMatchDate}
         />
       </div>
       <Suspense
