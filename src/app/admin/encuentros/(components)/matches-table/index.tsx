@@ -1,7 +1,6 @@
 'use client';
 
 import type { FC } from 'react';
-import Link from 'next/link';
 import {
   Table,
   TableBody,
@@ -26,10 +25,10 @@ import { DateSelector } from '../date-selector';
 import { StatusSelector } from '../status-selector';
 import { ModeSelector } from '../mode-selector';
 import { EditMatch } from '../edit-match';
-import { ROUTES } from '@/shared/constants/routes';
 import { MatchDetails } from '../match-details';
 import { EmptyMessageResource } from '@/shared/components/empty-message-resource';
 import { cn, getMatchMode } from '@/lib/utils';
+import { MatchTeamsLink } from '../match-teams-link';
 import styles from './styles.module.css';
 
 type Props = Readonly<{
@@ -74,9 +73,10 @@ export const MatchesTable: FC<Props> = ({
             {(matches.length > 0) && matches.map((match) => (
               <TableRow key={match.id}>
                 <TableCell className="w-25">
-                  <Link
-                    href={ROUTES.ADMIN_MATCHES_SHOW(match.id)}
-                    aria-label={`Ver detalles del encuentro entre ${match.localTeam.name} y ${match.visitorTeam.name}`}
+                  <MatchTeamsLink
+                    matchId={match.id}
+                    localName={match.localTeam.name}
+                    visitorName={match.visitorTeam.name}
                   >
                     <div className={styles.matchTeams}>
                       <div className={styles.columnOne}>
@@ -164,7 +164,7 @@ export const MatchesTable: FC<Props> = ({
                         </div>
                       </div>
                     </div>
-                  </Link>
+                  </MatchTeamsLink>
                 </TableCell>
                 <TableCell className="hidden lg:table-cell">
                   <Badge
