@@ -3,9 +3,13 @@
 import type { Prisma } from '@/generated/prisma/client';
 import prisma from '@/lib/prisma';
 import type { MATCH_MODE_TYPE, MATCH_STATUS_TYPE } from '@/shared/enums';
-import { MATCH_STATUS } from '@/shared/enums';
 import type { Pagination } from '@/shared/interfaces';
 import { cacheLife, cacheTag } from 'next/cache';
+import {
+  buildMatchesOrderBy,
+  buildMatchesWhere,
+  type SortWeek,
+} from '../(queries)/build-matches-where';
 
 type Options = Readonly<{
   tournamentId: string;
@@ -14,7 +18,7 @@ type Options = Readonly<{
   page?: number;
   take?: number;
   sortMatchDate?: 'asc' | 'desc';
-  sortWeek?: `${number}` | 'asc' | 'desc' | 'unassigned' | undefined;
+  sortWeek?: SortWeek;
   status?: MATCH_STATUS_TYPE;
   mode?: MATCH_MODE_TYPE;
 }>;
@@ -71,72 +75,14 @@ export const fetchMatchesAction = async (options?: Options): ResponseFetchAction
   if (isNaN(page)) page = 1;
   if (isNaN(take)) take = 12;
 
-  const STATUS_MAP: Record<string, MATCH_STATUS_TYPE> = {
-    programado: MATCH_STATUS.SCHEDULED,
-    'en progreso': MATCH_STATUS.IN_PROGRESS,
-    finalizado: MATCH_STATUS.COMPLETED,
-    pospuesto: MATCH_STATUS.POST_POSED,
-    cancelado: MATCH_STATUS.CANCELED,
-  };
-
-  const whereCondition: Prisma.MatchWhereInput = {
-    tournamentId,
-    categoryId,
-    week: sortWeek === 'unassigned'
-      ? null
-      : sortWeek !== undefined && !isNaN(Number(sortWeek))
-        ? Number(sortWeek)
-        : undefined,
+  const whereCondition = buildMatchesWhere({
+    tournamentId: tournamentId as string,
+    categoryId: categoryId as string,
+    searchTerm: options?.searchTerm,
+    sortWeek,
     status,
     mode,
-  };
-
-  if (options?.searchTerm) {
-    const searchTerm = options.searchTerm;
-    const weekNumber = parseInt(searchTerm, 10);
-
-    if (searchTerm.includes('vs')) {
-      const segments = searchTerm.split('vs');
-      const localTeam = segments[0].trim().toLowerCase();
-      const visitorTeam = segments[1].trim().toLowerCase();
-
-      whereCondition.AND = [
-        {
-          local: {
-            is: { name: { contains: localTeam, mode: 'insensitive' } },
-          },
-        },
-        {
-          visitor: {
-            is: { name: { contains: visitorTeam, mode: 'insensitive' } },
-          },
-        },
-      ];
-    } else {
-      whereCondition.OR = [
-        { // Search by local team name
-          local: { name: { contains: searchTerm, mode: 'insensitive' } },
-        },
-        { // Search by visitor team name
-          visitor: { name: { contains: searchTerm, mode: 'insensitive' } },
-        },
-      ];
-
-      // If the search term is a valid number, add the condition to search by week.
-      if (!isNaN(weekNumber)) {
-        whereCondition.OR.push({
-          week: { equals: weekNumber },
-        });
-      }
-      // Search by status in Spanish
-      const searchTermLower = searchTerm.toLowerCase();
-      const status = STATUS_MAP[searchTermLower];
-
-      if (status) {
-        whereCondition.OR.push({ status: { equals: status } });
-      }
-    }
-  }
+  });
 
   try {
     const selectMatch = {
@@ -181,18 +127,7 @@ export const fetchMatchesAction = async (options?: Options): ResponseFetchAction
 
     const matches = await prisma.match.findMany({
       where: whereCondition,
-      orderBy: [
-        {
-          week: sortWeek === 'unassigned'
-            ? undefined
-            : (
-              isNaN(parseInt(sortWeek as string))
-                ? sortWeek as 'asc' | 'desc'
-                : undefined
-            ),
-        },
-        { matchDate: sortMatchDate },
-      ],
+      orderBy: buildMatchesOrderBy({ sortWeek, sortMatchDate }),
       take,
       skip: (page - 1) * take,
       select: selectMatch,

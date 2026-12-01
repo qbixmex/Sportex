@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { MatchesView } from '@/app/admin/encuentros/matches-view';
 import { ROUTES } from '@/shared/constants/routes';
-import { MATCH_MODE, type MATCH_MODE_TYPE, type MATCH_STATUS_TYPE } from '@/shared/enums';
+import { MATCH_MODE, MATCH_STATUS, type MATCH_MODE_TYPE, type MATCH_STATUS_TYPE } from '@/shared/enums';
 
 const shouldSuspend = vi.hoisted(() => ({ value: true }));
 
@@ -109,6 +109,26 @@ describe('Tests on <MatchesContent />', () => {
     const matchesWrapper = screen.queryByTestId('matches-wrapper');
 
     expect(matchesWrapper).toBeInTheDocument();
+  });
+
+  test('Should render the export links with the current filters', async () => {
+    shouldSuspend.value = false;
+
+    const ServerComponent = await MatchesView({
+      searchParams: Promise.resolve<SearchParams>({
+        tournament: 'tournament-test',
+        category: 'category-test',
+        status: MATCH_STATUS.COMPLETED,
+        mode: MATCH_MODE.LEAGUE,
+      }),
+    });
+    render(ServerComponent);
+
+    const pdfLink = screen.getByRole('link', { name: /descargar en pdf/i });
+
+    expect(pdfLink.getAttribute('href')).toContain('status=' + MATCH_STATUS.COMPLETED);
+    expect(pdfLink.getAttribute('href')).toContain('mode=' + MATCH_MODE.LEAGUE);
+    expect(pdfLink.getAttribute('href')).toContain('tournament=tournament-test');
   });
 
   test('Should forward the mode filter to <MatchesWrapper />', async () => {

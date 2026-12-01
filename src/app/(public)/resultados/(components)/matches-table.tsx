@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import type { MATCH_TYPE } from '@/app/(public)/resultados/(actions)/fetch-public-results.action';
+import type { MATCH_TYPE } from '@/app/(public)/resultados/(queries)/get-public-matches';
 import { MatchRow } from './match-row';
 
 type Props = Readonly<{
