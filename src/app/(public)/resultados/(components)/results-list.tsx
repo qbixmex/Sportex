@@ -21,25 +21,16 @@ export const ResultsList: FC<Props> = ({
   teams,
   teamPermalink,
 }) => {
-  const canExport =
-    Boolean(tournament) &&
-    Boolean(category) &&
-    (roles === 'complete' || (roles === 'team' && Boolean(teamPermalink)));
-
   return (
     <div className="mt-5">
       {tournament && category && (
         <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
           <RoleTypeSelector />
 
-          {canExport && (
-            <ExportButtons
-              tournament={tournament}
-              category={category}
-              roles={roles === 'team' ? 'team' : 'complete'}
-              teamPermalink={teamPermalink}
-            />
-          )}
+          <ExportButtons
+            tournament={tournament}
+            category={category}
+          />
         </div>
       )}
 
