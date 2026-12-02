@@ -4,7 +4,6 @@ import {
   Card,
   CardContent,
   CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import { LoginForm } from './components/login-form';
 import { getSession } from '@/lib/get-session';
@@ -38,11 +37,6 @@ export const LoginView = async () => {
               </a>
             )
           }
-          <CardTitle className={styles.cardTitle}>
-            <span aria-label="Accede con tus claves de acceso">
-              Accede con tus claves de acceso
-            </span>
-          </CardTitle>
         </CardHeader>
         <CardContent>
           <LoginForm />

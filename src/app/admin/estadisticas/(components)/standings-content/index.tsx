@@ -9,6 +9,7 @@ import { fetchStandingsAction } from '../../(actions)/fetch-standings.action';
 import { StandingsTable } from '../standings-table';
 import { UpdateStandings } from '../update-standings';
 import { DeleteStandings } from '../delete-standings';
+import { ExportButtons } from '../export-buttons';
 import styles from './styles.module.css';
 
 type Props = Readonly<{
@@ -23,6 +24,9 @@ export const StandingsContent: FC<Props> = async ({ tournamentId, categoryId }) 
     tournamentId,
     categoryId,
   });
+
+  const tournamentPermalink = tournament?.permalink;
+  const categoryPermalink = standings?.[0]?.category?.permalink;
 
   return (
     <>
@@ -40,7 +44,13 @@ export const StandingsContent: FC<Props> = async ({ tournamentId, categoryId }) 
               <h3 className={styles.standingsTitle}>Tabla de posiciones</h3>
 
               {standings && (
-                <div className="flex items-center gap-5">
+                <div className="flex flex-wrap items-center gap-5">
+                  {tournamentPermalink && categoryPermalink && (
+                    <ExportButtons
+                      tournament={tournamentPermalink}
+                      category={categoryPermalink}
+                    />
+                  )}
                   <UpdateStandings
                     tournamentId={tournamentId}
                     categoryId={categoryId}
