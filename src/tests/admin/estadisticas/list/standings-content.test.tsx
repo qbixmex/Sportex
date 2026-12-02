@@ -89,6 +89,26 @@ describe('Tests on <StandingsContent />', () => {
     expect(createButton).not.toBeInTheDocument();
   });
 
+  test('Should render the standings export links when standings exist', async () => {
+    const ServerComponent = await StandingsContent({
+      tournamentId: TOURNAMENT_ID,
+      categoryId: CATEGORY_ID,
+    });
+    render(ServerComponent);
+
+    const pdfLink = screen.getByRole('link', { name: /descargar en pdf/i });
+    const csvLink = screen.getByRole('link', { name: /descargar en csv/i });
+
+    expect(pdfLink).toHaveAttribute(
+      'href',
+      expect.stringContaining('/admin/estadisticas/exportar'),
+    );
+    expect(csvLink).toHaveAttribute(
+      'href',
+      expect.stringContaining('/admin/estadisticas/exportar'),
+    );
+  });
+
   test('Should offer to create standings when the tournament has teams but no standings', async () => {
     mockFetchStandings.mockResolvedValue(responseWith({ standings: [] }));
 
