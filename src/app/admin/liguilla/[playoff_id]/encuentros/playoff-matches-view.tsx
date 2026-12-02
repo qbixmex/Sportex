@@ -4,6 +4,7 @@ import type { MATCH_STATUS_TYPE } from '@/shared/enums';
 import { redirect } from 'next/navigation';
 import { ROUTES } from '@/shared/constants/routes';
 import { MatchesWrapper } from './(components)/matches-wrapper';
+import { ExportButtons } from './(components)/export-buttons';
 import { MatchesTableSkeleton } from '@/app/admin/liguilla/(components)/matches-table-skeleton';
 import { fetchPlayoffMatchesAction } from './(actions)/fetch-playoff-matches.action';
 
@@ -41,6 +42,9 @@ export const PlayoffsMatchesView: FC<Props> = async ({ playoffIdPromise, searchP
 
   return (
     <section className="mt-10">
+      <div className="flex justify-end mb-4">
+        <ExportButtons playoffId={playoffId} />
+      </div>
       <Suspense
         key={`${query ?? 'query'}-${currentPage ?? 'page'}`}
         fallback={<MatchesTableSkeleton />}

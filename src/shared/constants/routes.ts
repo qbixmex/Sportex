@@ -39,6 +39,7 @@ export const ROUTES = {
   ADMIN_PLAYOFFS_EDIT: (id: string) => `/admin/liguilla/editar/${id}`,
   ADMIN_PLAYOFFS_MATCHES: (id: string) => `/admin/liguilla/${id}/encuentros`,
   ADMIN_PLAYOFFS_MATCHES_CREATE: (id: string) => `/admin/liguilla/${id}/encuentros/crear`,
+  ADMIN_PLAYOFFS_MATCHES_EXPORT: (id: string) => `/admin/liguilla/${id}/encuentros/exportar`,
   ADMIN_PLAYOFFS_MATCHES_SHOW: (playoffId: string, matchId: string) => {
     return `/admin/liguilla/${playoffId}/encuentros/detalles/${matchId}`;
   },
