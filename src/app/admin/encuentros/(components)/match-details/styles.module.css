@@ -3,7 +3,7 @@
 #matchDetails {
   display: none;
 
-  @variant lg {
+  @variant md {
     display: block;
   }
 }
