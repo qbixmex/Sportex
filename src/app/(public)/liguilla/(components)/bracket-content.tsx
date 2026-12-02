@@ -5,6 +5,7 @@ import type { PLAYOFF_ROUND_TYPE } from '@/shared/enums';
 import type { FC } from 'react';
 import { Suspense } from 'react';
 import { BracketSkeleton } from './bracket-skeleton';
+import { ExportButtons } from './export-buttons';
 
 type Props = Readonly<{
   searchParams: Promise<{
@@ -58,6 +59,12 @@ const PlayoffsBranches: FC<PlayoffsBranchesProps> = async ({
 
   return (
     <>
+      <div className="flex justify-end mb-4">
+        <ExportButtons
+          tournament={tournamentPermalink}
+          category={categoryPermalink}
+        />
+      </div>
       {
         brackets.map((group) => (
           <BracketRound

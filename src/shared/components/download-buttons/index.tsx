@@ -13,7 +13,7 @@ type Props = Readonly<{
  */
 export const DownloadButtons: FC<Props> = ({ pdfHref, csvHref, ariaLabel }) => (
   <nav
-    className="flex flex-wrap items-center gap-2"
+    className="flex flex-wrap items-center gap-5"
     role="navigation"
     aria-label={ariaLabel}
   >
