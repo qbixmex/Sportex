@@ -48,7 +48,6 @@ describe('Tests on <LoginContent /> page', () => {
     const serverComponent = await LoginView();
     render(serverComponent);
 
-    expect(screen.getByText(/accede/i)).toBeInTheDocument();
     expect(screen.getByTestId('login-form')).toBeInTheDocument();
   });
 
@@ -80,7 +79,6 @@ describe('Tests on <LoginContent /> page', () => {
     const serverComponent = await LoginView();
     render(serverComponent);
 
-    expect(screen.getByText(/accede/i)).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 });

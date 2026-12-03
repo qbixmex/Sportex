@@ -47,6 +47,7 @@ export const ROUTES = {
     return `/admin/liguilla/${playoffId}/encuentros/editar/${matchId}`;
   },
   ADMIN_STANDINGS: '/admin/estadisticas',
+  ADMIN_STANDINGS_EXPORT: '/admin/estadisticas/exportar',
   ADMIN_PAGES: '/admin/paginas',
   ADMIN_BANNERS: '/admin/banners',
   ADMIN_BANNERS_SHOW: (id: string) => `/admin/banners/${id}`,
@@ -90,6 +91,7 @@ export const ROUTES = {
   PUBLIC_PLAYOFFS_EXPORT: '/liguilla/exportar',
   PUBLIC_CONCENTRATED: '/concentrado',
   PUBLIC_STANDINGS: '/estadisticas',
+  PUBLIC_STANDINGS_EXPORT: '/estadisticas/exportar',
   PUBLIC_IMAGES: '/imagenes',
   PUBLIC_CONTACT: '/contacto',
 } as const;

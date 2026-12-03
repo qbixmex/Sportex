@@ -15,6 +15,7 @@ import {
 } from '@/app/(public)/estadisticas/(actions)/fetchStandingsAction';
 import { TournamentData } from '@/shared/components/tournament-data';
 import { ROUTES } from '@/shared/constants/routes';
+import { ExportButtons } from './export-buttons';
 
 type Props = {
   tournamentPermalink: string;
@@ -53,9 +54,16 @@ export const StandingsTable: FC<Props> = async ({
       />
 
       <div className="relative">
-        <h2 className="text-xl font-semibold text-emerald-700 dark:text-gray-200 mb-5">
-          Tabla de posiciones
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <h2 className="text-xl font-semibold text-emerald-700 dark:text-gray-200">
+            Tabla de posiciones
+          </h2>
+
+          <ExportButtons
+            tournament={tournamentPermalink}
+            category={categoryPermalink}
+          />
+        </div>
         <Table>
           <TableHeader>
             <TableRow>
