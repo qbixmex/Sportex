@@ -19,8 +19,8 @@ type CATEGORY_TYPE = {
   permalink: string;
 };
 
-export const CategorySelectField: FC<Props> = ({ categories }) => {
-  const { control } = useFormContext();
+export const CategoryFormSelect: FC<Props> = ({ categories }) => {
+  const { control, setValue } = useFormContext();
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -40,19 +40,21 @@ export const CategorySelectField: FC<Props> = ({ categories }) => {
           <FieldLabel>Categoría</FieldLabel>
           <Select
             name={field.name}
+            value={field.value}
             onValueChange={(categoryPermalink) => {
               const category = categories.find(c => c.permalink === categoryPermalink);
               if (category) {
                 setCategorySearchParam(category.permalink);
               }
               field.onChange(categoryPermalink);
+              setValue('teamsIds', []);
             }}
           >
             <SelectTrigger
               aria-invalid={fieldState.invalid}
               className="min-w-30"
             >
-              <SelectValue placeholder="seleccione torneo" />
+              <SelectValue placeholder="seleccione categoría" />
             </SelectTrigger>
             <SelectContent>
               {categories.length > 0 ? (

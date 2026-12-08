@@ -11,9 +11,9 @@ vi.mock('@/app/admin/liguilla/(actions)/fetch-categories.action', () => ({
   fetchCategoriesAction: vi.fn(),
 }));
 
-vi.mock('@/app/(public)/resultados/guardar/category-select/categories-form-select', () => ({
-  CategoriesFormSelect: ({ categories }: { categories: unknown[] }) => (
-    <div data-testid="categories-form-select">{categories.length}</div>
+vi.mock('@/app/admin/liguilla/(components)/form-fields/category-select-field/category-form-select', () => ({
+  CategoryFormSelect: ({ categories }: { categories: unknown[] }) => (
+    <div data-testid="category-form-select">{categories.length}</div>
   ),
 }));
 
@@ -24,7 +24,7 @@ import { categoriesMock } from '../mocks/categories.mock';
 import { ROUTES } from '@/shared/constants/routes';
 
 describe('Test on <CategorySelectField />', () => {
-  test('Should render <CategoriesFormSelect /> with the categories', async () => {
+  test('Should render <CategoryFormSelect /> with the categories', async () => {
     vi.mocked(fetchCategoriesAction).mockResolvedValue({
       ok: true,
       message: 'Las categorías fueron obtenidas correctamente',
@@ -34,7 +34,7 @@ describe('Test on <CategorySelectField />', () => {
     const ServerComponent = await CategorySelectField({});
     render(ServerComponent);
 
-    const formSelect = screen.getByTestId('categories-form-select');
+    const formSelect = screen.getByTestId('category-form-select');
 
     expect(formSelect).toHaveTextContent(String(categoriesMock.length));
   });
