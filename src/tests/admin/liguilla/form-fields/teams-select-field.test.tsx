@@ -41,7 +41,10 @@ describe('Test on <TeamsSelectField />', () => {
     const formSelect = screen.getByTestId('teams-form-select');
 
     expect(formSelect).toBeInTheDocument();
-    expect(vi.mocked(fetchTeamsAction)).toHaveBeenCalledWith({ tournamentPermalink });
+    expect(vi.mocked(fetchTeamsAction)).toHaveBeenCalledWith({
+      tournamentPermalink,
+      categoryPermalink,
+    });
     expect(formSelectProps?.teams).toEqual(teamsMock);
   });
 

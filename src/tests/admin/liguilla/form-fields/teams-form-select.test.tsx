@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { useForm, FormProvider, useFormContext } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { TeamsFormSelect } from '@/app/admin/liguilla/(components)/form-fields/teams-select-field/teams-form-select';
@@ -57,6 +58,23 @@ describe('Test on <TeamsFormSelect />', () => {
 
     expect(label).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/buscar equipo/i)).toBeInTheDocument();
+  });
+
+  test('Should select a team by clicking an option', async () => {
+    render(
+      <TestWrapper>
+        <TeamsFormSelect teams={teamsMock} />
+      </TestWrapper>,
+    );
+
+    const user = userEvent.setup();
+
+    await user.click(screen.getByPlaceholderText(/buscar equipo/i));
+    await user.click(await screen.findByRole('option', { name: teamsMock[0].name }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/equipos \(1\)/i)).toBeInTheDocument();
+    });
   });
 
   test('Should render the selected teams and positions', async () => {

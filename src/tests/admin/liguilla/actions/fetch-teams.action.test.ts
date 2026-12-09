@@ -16,6 +16,7 @@ import { fetchTeamsAction } from '@/app/admin/liguilla/(actions)/fetch-teams.act
 import { teamsMock } from '../mocks/teams.mock';
 
 const tournamentPermalink = 'torneo-de-apertura-2026';
+const categoryPermalink = 'varonil';
 
 describe('Tests on fetchTeamsAction server action', () => {
   beforeEach(() => {
@@ -27,10 +28,10 @@ describe('Tests on fetchTeamsAction server action', () => {
     vi.restoreAllMocks();
   });
 
-  test('Should return the teams of the given tournament', async () => {
+  test('Should return the teams of the given tournament and category', async () => {
     mockFindMany.mockResolvedValue(teamsMock);
 
-    const response = await fetchTeamsAction({ tournamentPermalink });
+    const response = await fetchTeamsAction({ tournamentPermalink, categoryPermalink });
 
     expect(response.ok).toBe(true);
     expect(response.message).toMatch(/equipos fueron obtenidos/i);
@@ -38,6 +39,7 @@ describe('Tests on fetchTeamsAction server action', () => {
     expect(mockFindMany).toHaveBeenCalledWith({
       where: {
         tournament: { permalink: tournamentPermalink },
+        category: { permalink: categoryPermalink },
       },
       orderBy: { name: 'desc' },
       select: {
@@ -51,7 +53,7 @@ describe('Tests on fetchTeamsAction server action', () => {
   test('Should return error when database throws an Error', async () => {
     mockFindMany.mockRejectedValue(new Error('DB connection failed'));
 
-    const response = await fetchTeamsAction({ tournamentPermalink });
+    const response = await fetchTeamsAction({ tournamentPermalink, categoryPermalink });
 
     expect(response.ok).toBe(false);
     expect(response.message).toBe('DB connection failed');
@@ -61,7 +63,7 @@ describe('Tests on fetchTeamsAction server action', () => {
   test('Should return error on unexpected server error', async () => {
     mockFindMany.mockRejectedValue('Something unexpected');
 
-    const response = await fetchTeamsAction({ tournamentPermalink });
+    const response = await fetchTeamsAction({ tournamentPermalink, categoryPermalink });
 
     expect(response.ok).toBe(false);
     expect(response.message).toMatch(/error inesperado/i);
