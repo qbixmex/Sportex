@@ -22,6 +22,7 @@ export const TeamsSelectField: FC<Props> = async ({
   if (tournamentPermalink && categoryPermalink) {
     const response = await fetchTeamsAction({
       tournamentPermalink,
+      categoryPermalink,
     });
     if (response.ok) {
       teams = response.teams;

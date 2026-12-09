@@ -2,7 +2,7 @@ import { ROUTES } from '@/shared/constants/routes';
 import { redirect } from 'next/navigation';
 import type { FC } from 'react';
 import { fetchCategoriesAction } from '../../../(actions)/fetch-categories.action';
-import { CategoriesFormSelect } from '@/app/(public)/resultados/guardar/category-select/categories-form-select';
+import { CategoryFormSelect } from './category-form-select';
 
 export const CategorySelectField: FC = async () => {
   const { ok, message, categories } = await fetchCategoriesAction();
@@ -12,6 +12,6 @@ export const CategorySelectField: FC = async () => {
   }
 
   return (
-    <CategoriesFormSelect categories={categories} />
+    <CategoryFormSelect categories={categories} />
   );
 };
