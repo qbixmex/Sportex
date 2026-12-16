@@ -17,8 +17,10 @@ type TEAM_TYPE = {
 
 export const fetchTeamsAction = async ({
   tournamentPermalink,
+  categoryPermalink,
 }: {
   tournamentPermalink: string;
+  categoryPermalink: string;
 }): ResponseAction => {
   'use cache';
 
@@ -29,6 +31,7 @@ export const fetchTeamsAction = async ({
     const teams = await prisma.team.findMany({
       where: {
         tournament: { permalink: tournamentPermalink },
+        category: { permalink: categoryPermalink },
       },
       orderBy: { name: 'desc' },
       select: {
